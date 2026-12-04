@@ -286,7 +286,7 @@ function drawSky(now){
     if(sx>-.03&&sx<1.03){sun.style.opacity=(S.wx&&S.wx.rain)?0:overcast?.45:1;sun.style.left=(8+sx*84)+"vw";sun.style.top=(70-Math.sin(Math.max(0,Math.min(1,sx))*Math.PI)*58)+"vh"}else sun.style.opacity=0;
     var nl=pt.maghrib, nlen=24-pt.maghrib+pt.sunrise, mx=((h-nl+24)%24)/nlen;
     var moon=$("moon");
-    if(mx>=0&&mx<=1&&night>0){moon.style.opacity=overcast?.3:Math.min(1,night+.2);moon.style.left=(10+mx*80)+"vw";moon.style.top=(48-Math.sin(mx*Math.PI)*36)+"vh"}else moon.style.opacity=0;
+    if(mx>=0&&mx<=1&&night>0){moon.style.opacity=overcast?.3:Math.min(1,night+.2);moon.style.left=(10+mx*80)+"vw";moon.style.top=moonY(10+mx*80)+"vh"}else moon.style.opacity=0;
   }
   var wet=S.wx&&S.wx.rain, dark=alt<-3;
   var cc=wet?(dark?[60,66,84,.75]:[110,118,132,.8]):overcast?(dark?[70,78,100,.6]:[200,205,215,.75]):(dark?[130,140,170,.32]:[255,255,255,.6]);
@@ -295,6 +295,8 @@ function drawSky(now){
   setClouds(wet||overcast?2:cloudy?1:0);
   S.storm=S.wx&&S.wx.code>=95;
 }
+/* مسار القمر يتفادى النصوص: نقاط (x vw, y vh) */
+function moonY(x){var P=[[8,34],[30,30],[35,14],[41,6],[65,6],[70,14],[75,30],[92,34]];for(var i=1;i<P.length;i++)if(x<=P[i][0]){var a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return 34}
 function moonPhase(now){var p=((now/864e5+2440587.5-2451550.1)/29.530588853)%1;if(p<0)p+=1;var r=44,c=50,top=c-r,bot=c+r,k=Math.cos(2*Math.PI*p),rx=Math.abs(k)*r;var d;
   if(p<=.5)d="M"+c+","+top+" A"+r+","+r+" 0 0 1 "+c+","+bot+" A"+rx+","+r+" 0 0 "+(k>0?0:1)+" "+c+","+top;
   else d="M"+c+","+top+" A"+r+","+r+" 0 0 0 "+c+","+bot+" A"+rx+","+r+" 0 0 "+(k>0?1:0)+" "+c+","+top;
