@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سماء الرياض</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<style>
+/* سماء الرياض الحية — شاشة توقف: السماء تتبع الشمس فعلياً، وسيارات الطريق تتبع الزحمة */
+:root{--txt:#fff;--dim:rgba(255,255,255,.72);--card:rgba(6,12,35,.38);--line:rgba(255,255,255,.14);--hilal:#1f5fd1;--gold:#f5c46b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#050816;color:var(--txt);font-family:"Readex Pro","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,sans-serif;cursor:none;-webkit-font-smoothing:antialiased}
+#sky{position:fixed;left:0;top:0;right:0;bottom:0;transition:background 60s linear}
+#stage{position:fixed;left:0;top:0;right:0;bottom:0;transition:transform 4s ease,opacity 30s linear}
+.num{font-feature-settings:"tnum";direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+
+<!-- النجوم والشهب والقمر والشمس والغيوم -->
+<style>
+#stars{position:fixed;left:0;top:0;width:100%;height:70%;transition:opacity 20s linear}
+.st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+.tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+#shoot{position:fixed;width:16vw;height:2px;top:12%;left:70%;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform:rotate(-18deg)}
+#shoot.go{animation:shoot 1.4s ease-out}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(-18deg)}15%{opacity:1}100%{opacity:0;transform:translate(-28vw,9vw) rotate(-18deg)}}
+#sun,#moon{position:fixed;opacity:0;transition:left 60s linear,top 60s linear,opacity 20s linear}
+#sun{width:7vw;height:7vw;margin:-3.5vw 0 0 -3.5vw;border-radius:50%;background:radial-gradient(circle,#fff8e0 0,#ffd36b 38%,rgba(255,190,80,.35) 55%,rgba(255,170,60,0) 70%)}
+#moon{width:5vw;height:5vw;margin:-2.5vw 0 0 -2.5vw}
+.cloud{position:fixed;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.55) 0,rgba(255,255,255,.2) 45%,rgba(255,255,255,0) 70%);animation:drift linear infinite;transition:opacity 20s}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+#rain{position:fixed;left:0;top:0;right:0;bottom:0;opacity:0;transition:opacity 10s;background-image:repeating-linear-gradient(105deg,rgba(200,220,255,.18) 0 1px,transparent 1px 22px);animation:rain .6s linear infinite}
+@keyframes rain{from{background-position:0 0}to{background-position:-60px 220px}}
+</style>
+<div id="stars"></div>
+<div id="shoot"></div>
+<div id="sun"></div>
+<svg id="moon" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(255,255,255,.08)"/><path id="moonLit" fill="#f4f1e6"/></svg>
+<div id="clouds"></div>
+<div id="rain"></div>
+
+<div id="stage">
+
+<!-- الترحيب والتاريخ (يمين) -->
+<style>
+#hello{position:absolute;top:4.5vh;right:3.5vw;max-width:40vw}
+#greet{font-size:2.6vw;font-weight:600}
+#dates{font-size:1.35vw;color:var(--dim);margin-top:.6vh;line-height:1.7}
+#quip{margin-top:1.4vh;font-size:1.35vw;display:inline-block;padding:.6vh 1.2vw;border-radius:99px;background:var(--card);border:1px solid var(--line);transition:opacity 1.2s}
+</style>
+<div id="hello">
+  <div id="greet">&nbsp;</div>
+  <div id="dates">&nbsp;</div>
+  <div id="quip">&nbsp;</div>
+</div>
+
+<!-- الجو (يسار) -->
+<style>
+#wx{position:absolute;top:4.5vh;left:3.5vw;text-align:left;direction:rtl;min-width:18vw}
+#wxMain{display:flex;align-items:center;justify-content:flex-end;direction:ltr}
+#wxIcon{font-size:4.2vw;margin-right:1vw}
+#wxTemp{font-size:5vw;font-weight:300;line-height:1}
+#wxDesc{font-size:1.4vw;margin-top:.6vh}
+#wxMore{font-size:1.1vw;color:var(--dim);margin-top:.5vh}
+#wxHours{display:flex;direction:rtl;justify-content:flex-end;margin-top:1.4vh}
+.wh{text-align:center;font-size:1vw;color:var(--dim);margin-right:1.2vw;line-height:1.5}
+.wh b{display:block;color:#fff;font-weight:400;font-size:1.15vw}
+</style>
+<div id="wx">
+  <div id="wxMain"><span id="wxIcon"></span><span id="wxTemp" class="num">--°</span></div>
+  <div id="wxDesc">جاري جلب الجو…</div>
+  <div id="wxMore"></div>
+  <div id="wxHours"></div>
+</div>
+
+<!-- الساعة والصلاة (الوسط) -->
+<style>
+#center{position:absolute;top:13vh;left:0;right:0;text-align:center}
+#clock{font-size:12.5vw;font-weight:200;letter-spacing:-.02em;line-height:1;text-shadow:0 .4vw 3vw rgba(0,0,0,.25)}
+#clock .colon{animation:blink 2s steps(1) infinite;opacity:.85}
+@keyframes blink{50%{opacity:.25}}
+#ampm{font-size:2.4vw;font-weight:400;margin-right:1vw;color:var(--dim)}
+#next{font-size:1.7vw;margin-top:1vh}
+#next b{color:var(--gold);font-weight:600}
+#prayers{display:inline-flex;margin-top:2.2vh;background:var(--card);border:1px solid var(--line);border-radius:2vw;padding:.9vh .8vw}
+.pr{padding:.7vh 1.5vw;border-radius:1.4vw;text-align:center;margin:0 .15vw;transition:background 1s}
+.pr span{display:block;font-size:1.05vw;color:var(--dim)}
+.pr b{display:block;font-size:1.6vw;font-weight:400;margin-top:.2vh}
+.pr.now{background:rgba(245,196,107,.22);box-shadow:inset 0 0 0 1px rgba(245,196,107,.6)}
+.pr.now span{color:var(--gold)}
+.pr.past{opacity:.5}
+</style>
+<div id="center">
+  <div id="clock"><span id="hm" class="num">--:--</span><span id="ampm"></span></div>
+  <div id="next">&nbsp;</div>
+  <div id="prayers"></div>
+</div>
+
+<!-- المباريات -->
+<style>
+#matches{position:absolute;top:56vh;left:0;right:0;display:flex;justify-content:center}
+.mc{width:27vw;margin:0 .8vw;background:var(--card);border:1px solid var(--line);border-radius:1.4vw;padding:1.3vh 1.2vw;position:relative;overflow:hidden}
+.mc.hilal{border-color:rgba(70,130,255,.8);box-shadow:0 0 2vw rgba(40,100,255,.35)}
+.mc.inter{border-color:rgba(0,120,200,.7);background:linear-gradient(135deg,rgba(0,40,90,.45),rgba(0,0,0,.45))}
+.mc.ucl{border-color:rgba(200,210,255,.45)}
+.mtop{display:flex;justify-content:space-between;font-size:.95vw;color:var(--dim)}
+.live{color:#ff5a5a;font-weight:600}
+.live:before{content:"";display:inline-block;width:.6vw;height:.6vw;border-radius:50%;background:#ff4040;margin-left:.4vw;animation:tw 1.2s infinite}
+.mrow{display:flex;align-items:center;justify-content:space-between;margin-top:1vh}
+.tm{width:38%;text-align:center;font-size:1.25vw;line-height:1.3}
+.tm img{width:3.2vw;height:3.2vw;object-fit:contain;display:block;margin:0 auto .5vh}
+.tm i{display:flex;width:3.2vw;height:3.2vw;margin:0 auto .5vh;border-radius:50%;background:rgba(255,255,255,.15);align-items:center;justify-content:center;font-style:normal;font-size:1.3vw}
+.mid{width:24%;text-align:center}
+.mid .sc{font-size:2.4vw;font-weight:600}
+.mid .tt{font-size:1.5vw;font-weight:600}
+.mid .dd{font-size:.95vw;color:var(--dim);margin-top:.3vh}
+#mEmpty{font-size:1.2vw;color:var(--dim);padding:1vh 2vw;border-radius:99px;background:var(--card)}
+</style>
+<div id="matches"><div id="mEmpty">جاري جلب المباريات…</div></div>
+
+</div><!-- /stage -->
+
+<!-- خط الرياض: برج المملكة والفيصلية والطريق -->
+<style>
+#city{position:fixed;left:0;right:0;bottom:0;height:30vh}
+#city svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
+.far{fill:var(--far,#0d1633)}.near{fill:var(--near,#04070f)}
+#win{transition:opacity 30s}
+#kGlow{animation:kc 24s linear infinite}
+@keyframes kc{0%{fill:#3b6bff}25%{fill:#8a3bff}50%{fill:#18b7a6}75%{fill:#3b6bff}100%{fill:#3b6bff}}
+#road{position:absolute;left:0;right:0;bottom:0;height:3.2vh;background:#03050b;border-top:1px solid rgba(255,255,255,.06)}
+.car{position:absolute;width:1.6vw;height:.45vh;border-radius:2px;animation-timing-function:linear;animation-iteration-count:infinite}
+.car.r{bottom:.6vh;background:linear-gradient(90deg,rgba(255,40,40,0),#ff3b3b);animation-name:goL}
+.car.w{bottom:1.9vh;background:linear-gradient(270deg,rgba(255,240,200,0),#fff3cf);animation-name:goR}
+@keyframes goL{from{transform:translateX(102vw)}to{transform:translateX(-4vw)}}
+@keyframes goR{from{transform:translateX(-4vw)}to{transform:translateX(102vw)}}
+#traffic{position:absolute;left:3.5vw;bottom:5vh;font-size:1.15vw;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:.6vh 1.2vw}
+#traffic small{color:var(--dim);font-size:.85vw;margin-right:.6vw}
+#tbar{display:inline-block;width:6vw;height:.6vh;border-radius:9px;background:rgba(255,255,255,.15);vertical-align:middle;margin-right:.7vw;overflow:hidden}
+#tfill{display:block;height:100%;width:0;border-radius:9px;transition:width 5s,background 5s}
+</style>
+<div id="city">
+<svg viewBox="0 0 1920 320" preserveAspectRatio="none">
+  <g class="far" id="farG"></g>
+  <polygon id="kGlow" points="918,22 940,104 962,22" opacity="0"/>
+  <g class="near">
+    <path d="M900 320 L905 140 C907 90 912 50 918 22 C924 60 932 95 940 104 C948 95 956 60 962 22 C968 50 973 90 975 140 L980 320 Z"/>
+    <rect x="921" y="52" width="38" height="5"/>
+    <path d="M1206 320 L1240 70 L1274 320 Z"/>
+    <rect x="1239" y="28" width="2" height="44"/>
+    <circle id="fBall" cx="1240" cy="122" r="15"/>
+  </g>
+  <g class="near" id="nearG"></g>
+  <g id="win" opacity="0" fill="#ffd98a"></g>
+</svg>
+<div id="road"></div>
+<div id="traffic"><span id="tLabel">…</span><span id="tbar"><span id="tfill"></span></span><small>تقدير حسب الوقت</small></div>
+</div>
+
+<!-- تنبيه الأذان والاحتفال بالأهداف -->
+<style>
+#adhan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all 1.5s;text-align:center;padding:4vh 5vw;border-radius:2vw;background:rgba(5,10,30,.82);border:1px solid rgba(245,196,107,.6);box-shadow:0 0 6vw rgba(245,196,107,.25);pointer-events:none}
+#adhan.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#adhan div{font-size:1.6vw;color:var(--gold)}
+#adhan b{display:block;font-size:4vw;font-weight:600;margin-top:1vh}
+.cf{position:fixed;top:-3vh;width:.9vw;height:1.6vh;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#goal{position:fixed;left:0;right:0;top:38vh;text-align:center;font-size:8vw;font-weight:700;opacity:0;transition:opacity .6s;text-shadow:0 0 3vw rgba(60,120,255,.9)}
+#goal.on{opacity:1}
+</style>
+<div id="adhan"><div>حان الآن موعد</div><b id="adhanName"></b></div>
+<div id="goal"></div>
+
+<script>
+/* ===== الإعدادات ===== */
+var NAME = "مشاري";
+var LAT = 24.7136, LNG = 46.6753, TZ = 3;   // الرياض
+var HILAL = "929", INTER = "110";           // معرّفات ESPN
+var LEAGUES = [
+  ["ksa.1","دوري روشن"],["afc.champions","النخبة الآسيوية"],["ksa.kings.cup","كأس الملك"],
+  ["ita.1","الدوري الإيطالي"],["ita.coppa_italia","كأس إيطاليا"],["uefa.champions","دوري الأبطال"]
+];
+var BIG = ["Real Madrid","Barcelona","Atletico Madrid","Bayern Munich","Borussia Dortmund","Manchester City","Liverpool","Arsenal","Chelsea","Manchester United","Paris Saint-Germain","Juventus","AC Milan","Internazionale","Napoli","Bayer Leverkusen","Tottenham Hotspur","Newcastle United"];
+var AR = {"Al Hilal":"الهلال","Al Nassr":"النصر","Al Ittihad":"الاتحاد","Al Ahli":"الأهلي","Al Shabab":"الشباب","Al Taawoun":"التعاون","Al Ettifaq":"الاتفاق","Al Fateh":"الفتح","Al Fayha":"الفيحاء","Al Khaleej":"الخليج","Al Riyadh":"الرياض","Al Okhdood":"الأخدود","Al Kholood":"الخلود","Al Qadsiah":"القادسية","Damac":"ضمك","Al Hazem":"الحزم","Al Najma":"النجمة","Neom SC":"نيوم","Al Raed":"الرائد","Abha":"أبها","Al Faisaly":"الفيصلي","Al Diriyah":"الدرعية","Al Wehda":"الوحدة","Al Orubah":"العروبة","Al Sadd":"السد","Al-Gharafa":"الغرافة","Al Gharafa":"الغرافة","Al Duhail":"الدحيل","Al Wasl":"الوصل","Sharjah":"الشارقة","Al Ain":"العين","Shabab Al Ahli":"شباب الأهلي","Al Rayyan":"الريان","Al Shorta":"الشرطة","Persepolis":"برسبوليس","Esteghlal":"استقلال","Tractor":"تراكتور","Ulsan HD":"أولسان","Vissel Kobe":"فيسيل كوبي","Yokohama F. Marinos":"يوكوهاما","Kawasaki Frontale":"كاواساكي","Shanghai Port":"شنغهاي بورت","Buriram United":"بوريرام","Pakhtakor":"باختاكور","Internazionale":"إنتر","AC Milan":"ميلان","Juventus":"يوفنتوس","Napoli":"نابولي","AS Roma":"روما","Lazio":"لاتسيو","Atalanta":"أتالانتا","Fiorentina":"فيورنتينا","Bologna":"بولونيا","Torino":"تورينو","Genoa":"جنوى","Udinese":"أودينيزي","Cagliari":"كالياري","Lecce":"ليتشي","Parma":"بارما","Como":"كومو","Hellas Verona":"فيرونا","Sassuolo":"ساسولو","Pisa":"بيزا","Cremonese":"كريمونيزي","Empoli":"إمبولي","Monza":"مونزا","Venezia":"فينيسيا","Real Madrid":"ريال مدريد","Barcelona":"برشلونة","Atletico Madrid":"أتلتيكو مدريد","Bayern Munich":"بايرن ميونخ","Borussia Dortmund":"دورتموند","Manchester City":"مان سيتي","Liverpool":"ليفربول","Arsenal":"آرسنال","Chelsea":"تشيلسي","Manchester United":"مان يونايتد","Tottenham Hotspur":"توتنهام","Paris Saint-Germain":"باريس سان جيرمان","Bayer Leverkusen":"ليفركوزن","Newcastle United":"نيوكاسل","Aston Villa":"أستون فيلا","Benfica":"بنفيكا","Porto":"بورتو","FC Porto":"بورتو","Sporting CP":"سبورتنغ","Ajax":"أياكس","PSV Eindhoven":"آيندهوفن","Galatasaray":"غلطة سراي","RB Leipzig":"لايبزيغ","Feyenoord Rotterdam":"فاينورد","Villarreal":"فياريال","Monaco":"موناكو","AS Monaco":"موناكو","Marseille":"مارسيليا","Club Brugge":"كلوب بروج","Celtic":"سلتيك","AEK Athens":"أيك أثينا","Slavia Prague":"سلافيا براغ"};
+var DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var PNAMES = {fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"};
+var ORDER = ["fajr","sunrise","dhuhr","asr","maghrib","isha"];
+var DEMO = location.hash === "#demo";
+
+function $(id){return document.getElementById(id)}
+function cnt(n,one,two,few){return n===1?one:n===2?two:(n<=10?n+" "+few:n+" "+one)}
+function pad(n){return (n<10?"0":"")+n}
+function strip(s){try{return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){return s}}
+/* وقت الرياض كحقول UTC */
+function R(t){return new Date((t||Date.now())+TZ*3600e3)}
+function hm12(d){var h=d.getUTCHours(),m=d.getUTCMinutes();var ap=h<12?"ص":"م";h=h%12;if(h===0)h=12;return {t:h+":"+pad(m),ap:ap}}
+function fmtHours(x){var h=Math.floor(x),m=Math.round((x-h)*60);if(m===60){h++;m=0}var ap=h%24<12?"ص":"م";var hh=h%12;if(hh===0)hh=12;return hh+":"+pad(m)+" "+ap}
+
+/* ===== حساب مواقيت الصلاة (أم القرى) وموقع الشمس ===== */
+var D2R=Math.PI/180;function sin(d){return Math.sin(d*D2R)}function cos(d){return Math.cos(d*D2R)}function tan(d){return Math.tan(d*D2R)}
+function asin(x){return Math.asin(x)/D2R}function acos(x){return Math.acos(x)/D2R}function atan2(y,x){return Math.atan2(y,x)/D2R}
+function fixA(a){a=a-360*Math.floor(a/360);return a<0?a+360:a}function fixH(a){a=a-24*Math.floor(a/24);return a<0?a+24:a}
+function julian(y,m,d){if(m<=2){y-=1;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunPos(jd){var D=jd-2451545,g=fixA(357.529+.98560028*D),q=fixA(280.459+.98564736*D),L=fixA(q+1.915*sin(g)+.02*sin(2*g)),e=23.439-.00000036*D;var RA=atan2(cos(e)*sin(L),cos(L))/15;return {decl:asin(sin(e)*sin(L)),eqt:q/15-fixH(RA)}}
+function prayerTimes(y,m,d,ramadan){
+  var jd=julian(y,m,d)-LNG/(15*24);
+  function mid(t){return fixH(12-sunPos(jd+t).eqt)}
+  function ang(a,t,ccw){var dc=sunPos(jd+t).decl,n=mid(t);var T=acos((-sin(a)-sin(dc)*sin(LAT))/(cos(dc)*cos(LAT)))/15;return n+(ccw?-T:T)}
+  function asrT(t){var dc=sunPos(jd+t).decl;var a=-Math.atan(1/(1+tan(Math.abs(LAT-dc))))/D2R;return ang(a,t)}
+  var adj=TZ-LNG/15;
+  var r={fajr:ang(18.5,5/24,true),sunrise:ang(.833,6/24,true),dhuhr:mid(12/24),asr:asrT(13/24),maghrib:ang(.833,18/24)};
+  for(var k in r)r[k]+=adj;
+  r.dhuhr+=1/60;r.maghrib+=1/60;          // احتياط دقيقة مثل تقويم أم القرى
+  r.isha=r.maghrib+(ramadan?2:1.5);
+  return r;
+}
+function sunAlt(now){var d=R(now);var jd=julian(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());var sp=sunPos(jd);var noon=12-sp.eqt+TZ-LNG/15;var h=d.getUTCHours()+d.getUTCMinutes()/60;return asin(sin(LAT)*sin(sp.decl)+cos(LAT)*cos(sp.decl)*cos(15*(h-noon)))}
+
+/* ===== التقويم الهجري ===== */
+function hijri(now){try{return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(new Date(now))}catch(e){return ""}}
+function hijriMonth(now){try{var p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",timeZone:"Asia/Riyadh"}).formatToParts(new Date(now));for(var i=0;i<p.length;i++)if(p[i].type==="month")return +p[i].value}catch(e){}return 0}
+
+/* ===== الحالة ===== */
+var S={pt:null,ptDay:-1,wx:null,matches:[],mErr:false,prevScores:{},adhanShown:"",traffic:0};
+
+/* ===== السماء ===== */
+var KEYS=[[-90,[5,8,22],[10,18,45]],[-18,[8,12,38],[22,28,70]],[-8,[20,30,90],[120,70,110]],[-2,[40,60,140],[240,130,80]],[4,[60,110,190],[250,180,110]],[14,[40,120,210],[160,205,240]],[90,[30,110,215],[150,200,245]]];
+function lerp(a,b,t){return Math.round(a+(b-a)*t)}
+function skyCols(alt){for(var i=0;i<KEYS.length-1;i++){var a=KEYS[i],b=KEYS[i+1];if(alt<=b[0]){var t=(alt-a[0])/(b[0]-a[0]);t=Math.max(0,Math.min(1,t));return [[lerp(a[1][0],b[1][0],t),lerp(a[1][1],b[1][1],t),lerp(a[1][2],b[1][2],t)],[lerp(a[2][0],b[2][0],t),lerp(a[2][1],b[2][1],t),lerp(a[2][2],b[2][2],t)]]}}return [KEYS[6][1],KEYS[6][2]]}
+function rgb(c,k){k=k||1;return "rgb("+Math.round(c[0]*k)+","+Math.round(c[1]*k)+","+Math.round(c[2]*k)+")"}
+function drawSky(now){
+  var alt=sunAlt(now),c=skyCols(alt);
+  var cloudy=S.wx&&S.wx.code>=2&&S.wx.code<45, overcast=S.wx&&(S.wx.code===3||S.wx.code>=45);
+  var k=overcast?.78:1;
+  $("sky").style.background="linear-gradient(180deg,"+rgb(c[0],k)+" 0%,"+rgb(c[1],k)+" 100%)";
+  var night=Math.max(0,Math.min(1,(-alt-4)/10));
+  $("stars").style.opacity=overcast?night*.25:night;
+  $("win").setAttribute("opacity",Math.max(0,Math.min(1,(-alt+3)/9)).toFixed(2));
+  $("kGlow").setAttribute("opacity",(night*.9).toFixed(2));
+  $("fBall").style.fill=night>.3?"#f3c56a":"";
+  var city=document.documentElement.style;
+  var nr=[Math.min(30,c[0][0]*.15+3),Math.min(34,c[0][1]*.15+5),Math.min(50,c[0][2]*.18+12)];
+  city.setProperty("--far",rgb([nr[0]*.6+c[1][0]*.32,nr[1]*.6+c[1][1]*.32,nr[2]*.6+c[1][2]*.36]));
+  city.setProperty("--near",rgb([Math.min(30,c[0][0]*.15+3),Math.min(34,c[0][1]*.15+5),Math.min(50,c[0][2]*.18+12)]));
+  /* الشمس تتحرك من الشروق للغروب */
+  var pt=S.pt, d=R(now), h=d.getUTCHours()+d.getUTCMinutes()/60;
+  if(pt){
+    var sx=(h-pt.sunrise)/(pt.maghrib-pt.sunrise);
+    var sun=$("sun");
+    if(sx>-.03&&sx<1.03){sun.style.opacity=overcast?.45:1;sun.style.left=(8+sx*84)+"vw";sun.style.top=(70-Math.sin(Math.max(0,Math.min(1,sx))*Math.PI)*58)+"vh"}else sun.style.opacity=0;
+    var nl=pt.maghrib, nlen=24-pt.maghrib+pt.sunrise, mx=((h-nl+24)%24)/nlen;
+    var moon=$("moon");
+    if(mx>=0&&mx<=1&&night>0){moon.style.opacity=overcast?.3:Math.min(1,night+.2);moon.style.left=(10+mx*80)+"vw";moon.style.top=(48-Math.sin(mx*Math.PI)*36)+"vh"}else moon.style.opacity=0;
+  }
+  $("rain").style.opacity=S.wx&&S.wx.rain?1:0;
+  setClouds(cloudy||overcast);
+}
+function moonPhase(now){var p=((now/864e5+2440587.5-2451550.1)/29.530588853)%1;if(p<0)p+=1;var r=44,c=50,top=c-r,bot=c+r,k=Math.cos(2*Math.PI*p),rx=Math.abs(k)*r;var d;
+  if(p<=.5)d="M"+c+","+top+" A"+r+","+r+" 0 0 1 "+c+","+bot+" A"+rx+","+r+" 0 0 "+(k>0?0:1)+" "+c+","+top;
+  else d="M"+c+","+top+" A"+r+","+r+" 0 0 0 "+c+","+bot+" A"+rx+","+r+" 0 0 "+(k>0?1:0)+" "+c+","+top;
+  $("moonLit").setAttribute("d",d)}
+var cloudsOn=null;
+function setClouds(on){if(on===cloudsOn)return;cloudsOn=on;var box=$("clouds");box.innerHTML="";if(!on)return;
+  for(var i=0;i<5;i++){var e=document.createElement("div");e.className="cloud";var w=18+Math.random()*16;e.style.width=w+"vw";e.style.height=(w*.32)+"vw";e.style.top=(4+Math.random()*30)+"vh";e.style.left="0";e.style.animationDuration=(260+Math.random()*200)+"s";e.style.animationDelay=(-Math.random()*400)+"s";box.appendChild(e)}}
+
+/* ===== بناء المدينة والنجوم مرة وحدة ===== */
+function seeded(s){return function(){s=(s*9301+49297)%233280;return s/233280}}
+function buildCity(){
+  var rnd=seeded(7),far="",near="",win="",x=0;
+  while(x<1920){var w=40+rnd()*70,h=60+rnd()*110;far+='<rect x="'+x.toFixed(0)+'" y="'+(320-h).toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'"/>';x+=w+rnd()*10}
+  x=0;
+  while(x<1920){var w2=30+rnd()*60,h2=25+rnd()*75;
+    if(!(x+w2>880&&x<1000)&&!(x+w2>1195&&x<1285)){
+      near+='<rect x="'+x.toFixed(0)+'" y="'+(320-h2).toFixed(0)+'" width="'+w2.toFixed(0)+'" height="'+h2.toFixed(0)+'"/>';
+      for(var wy=320-h2+8;wy<300;wy+=14)for(var wx=x+5;wx<x+w2-6;wx+=11)if(rnd()<.22)win+='<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="4" height="5"/>';
+    }
+    x+=w2+4+rnd()*14}
+  for(var ky=150;ky<310;ky+=12)for(var kx=910;kx<972;kx+=9)if(rnd()<.35)win+='<rect x="'+kx+'" y="'+ky+'" width="3" height="4"/>';
+  $("farG").innerHTML=far;$("nearG").innerHTML=near;$("win").innerHTML=win;
+  var st="",r2=seeded(3);for(var i=0;i<90;i++){st+='<div class="st'+(i%6===0?' tw':'')+'" style="left:'+(r2()*100).toFixed(2)+'%;top:'+(r2()*100).toFixed(2)+'%;opacity:'+(.3+r2()*.7).toFixed(2)+(i%6===0?';animation-delay:-'+(r2()*4).toFixed(1)+'s':'')+(i%17===0?';width:3px;height:3px':'')+'"></div>'}
+  $("stars").innerHTML=st;
+}
+function shootingStar(){if(+$("stars").style.opacity>.6){var s=$("shoot");s.style.top=(5+Math.random()*25)+"%";s.style.left=(45+Math.random()*45)+"%";s.className="";void s.offsetWidth;s.className="go"}}
+
+/* ===== الساعة والتاريخ والصلاة ===== */
+function tick(){
+  var now=Date.now(),d=R(now),c=hm12(d);
+  var parts=c.t.split(":");$("hm").innerHTML=parts[0]+'<span class="colon">:</span>'+parts[1];$("ampm").textContent=c.ap==="ص"?"صباحاً":"مساءً";
+  var h=d.getUTCHours();
+  $("greet").textContent=(h>=4&&h<12?"صباح الخير":"مساء الخير")+" يا "+NAME;
+  $("dates").innerHTML=DAYS[d.getUTCDay()]+"، "+d.getUTCDate()+" "+MONTHS[d.getUTCMonth()]+" "+d.getUTCFullYear()+"<br>"+hijri(now);
+  var day=d.getUTCDate();
+  if(S.ptDay!==day){S.ptDay=day;S.ram=hijriMonth(now)===9;S.pt=prayerTimes(d.getUTCFullYear(),d.getUTCMonth()+1,day,S.ram);
+    var tm=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),day+1));S.ptTom=prayerTimes(tm.getUTCFullYear(),tm.getUTCMonth()+1,tm.getUTCDate(),S.ram);moonPhase(now)}
+  var hf=h+d.getUTCMinutes()/60+d.getUTCSeconds()/3600, pt=S.pt, nextK=null, curK=null;
+  for(var i=0;i<ORDER.length;i++){if(pt[ORDER[i]]>hf){nextK=ORDER[i];break}curK=ORDER[i]}
+  var html="";for(var j=0;j<ORDER.length;j++){var k=ORDER[j];var cls=k===nextK?"pr now":(pt[k]<=hf?"pr past":"pr");html+='<div class="'+cls+'"><span>'+PNAMES[k]+'</span><b class="num">'+fmtHours(pt[k]).replace(" ص","").replace(" م","")+'</b></div>'}
+  $("prayers").innerHTML=html;
+  var target=nextK?pt[nextK]:S.ptTom.fajr+24, name=PNAMES[nextK||"fajr"];
+  var left=Math.max(0,Math.round((target-hf)*60)),lh=Math.floor(left/60),lm=left%60;
+  var txt=lh>0?(cnt(lh,"ساعة","ساعتين","ساعات")+(lm?" و "+cnt(lm,"دقيقة","دقيقتين","دقائق"):"")):cnt(Math.max(1,lm),"دقيقة","دقيقتين","دقائق");
+  $("next").innerHTML=(nextK==="sunrise"?"باقي على ":"باقي على أذان ")+"<b>"+name+"</b> "+txt;
+  /* تنبيه الأذان لمدة ٧ دقائق */
+  var ad="";for(var a=0;a<ORDER.length;a++){var kk=ORDER[a];if(kk!=="sunrise"&&hf>=pt[kk]&&hf<pt[kk]+7/60)ad=kk}
+  if(ad){$("adhanName").textContent=(ad==="dhuhr"&&d.getUTCDay()===5?"صلاة الجمعة":"أذان "+PNAMES[ad]);$("adhan").className="on"}else $("adhan").className="";
+  S.hf=hf;S.dow=d.getUTCDay();S.nextK=nextK;
+}
+
+/* ===== الجو (Open-Meteo مجاني) ===== */
+var WX={0:["☀️","صحو"],1:["🌤️","صحو غالباً"],2:["⛅","غائم جزئياً"],3:["☁️","غائم"],45:["🌫️","ضباب"],48:["🌫️","ضباب"],51:["🌦️","رذاذ خفيف"],53:["🌦️","رذاذ"],55:["🌧️","رذاذ كثيف"],61:["🌧️","مطر خفيف"],63:["🌧️","مطر"],65:["🌧️","مطر غزير"],80:["🌦️","زخات مطر"],81:["🌧️","زخات مطر"],82:["⛈️","زخات غزيرة"],95:["⛈️","عواصف رعدية"],96:["⛈️","عواصف وبرد"],99:["⛈️","عواصف وبرد"]};
+function wxInfo(c,day){var w=WX[c]||WX[Math.floor(c/10)*10]||["🌡️",""];if(!day&&c<=1)return ["🌙",c===0?"صافي":"صافي غالباً"];return w}
+function loadWeather(){
+  if(DEMO){applyWeather({current:{temperature_2m:19,apparent_temperature:18,relative_humidity_2m:34,wind_speed_10m:12,weather_code:1,is_day:0},daily:{temperature_2m_max:[24],temperature_2m_min:[13]},hourly:{time:[],temperature_2m:[],weather_code:[]}});return}
+  var u="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LNG+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FRiyadh&forecast_days=2";
+  fetch(u).then(function(r){return r.json()}).then(applyWeather).catch(function(){if(!S.wx)$("wxDesc").textContent="تعذّر جلب الجو"});
+}
+function applyWeather(j){
+  var c=j.current,code=c.weather_code,info=wxInfo(code,c.is_day);
+  S.wx={t:Math.round(c.temperature_2m),code:code,rain:(code>=51&&code<=67)||(code>=80),day:c.is_day};
+  $("wxIcon").textContent=info[0];$("wxTemp").textContent=S.wx.t+"°";
+  $("wxDesc").textContent=info[1]+" · يحس كأنه "+Math.round(c.apparent_temperature)+"°";
+  $("wxMore").innerHTML="العظمى "+Math.round(j.daily.temperature_2m_max[0])+"° · الصغرى "+Math.round(j.daily.temperature_2m_min[0])+"° · رطوبة "+c.relative_humidity_2m+"% · رياح "+Math.round(c.wind_speed_10m)+" كم/س";
+  var hh="",now=R().toISOString().slice(0,13),T=j.hourly.time,n=0;
+  for(var i=0;i<T.length&&n<4;i++){if(T[i].slice(0,13)>now&&(n>0||true)){var hr=+T[i].slice(11,13);if(n===0||hr%3===0){var ic=wxInfo(j.hourly.weather_code[i],hr>=6&&hr<18)[0];hh+='<div class="wh">'+(hr%12===0?12:hr%12)+(hr<12?"ص":"م")+'<b>'+ic+" "+Math.round(j.hourly.temperature_2m[i])+'°</b></div>';n++}}}
+  $("wxHours").innerHTML=hh;
+}
+
+/* ===== المباريات (ESPN مجاني) ===== */
+function ymd(t){var d=R(t);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())}
+function teamOf(c){var t=c.team||{};var sc=c.score;if(sc&&typeof sc==="object")sc=sc.displayValue;return {id:String(t.id),name:strip(t.displayName||t.name||""),logo:t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||"",score:sc==null?"":String(sc)}}
+function parse(ev,lg){
+  try{var c=ev.competitions[0],a=c.competitors,h=null,w=null;for(var i=0;i<a.length;i++){if(a[i].homeAway==="home")h=teamOf(a[i]);else w=teamOf(a[i])}
+  var st=ev.status||c.status||{},ty=st.type||{};
+  return {id:ev.id,date:new Date(ev.date).getTime(),lg:lg,home:h,away:w,state:ty.state||"pre",clock:st.displayClock||"",detail:ty.shortDetail||"",period:st.period||0}}catch(e){return null}
+}
+function isBig(n){return BIG.indexOf(n)>=0}
+function wanted(m){var ids=[m.home.id,m.away.id];if(ids.indexOf(HILAL)>=0)return "hilal";if(ids.indexOf(INTER)>=0)return "inter";if(m.lg[0]==="uefa.champions"&&isBig(m.home.name)&&isBig(m.away.name))return "ucl";return null}
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function loadMatches(){
+  if(DEMO){demoMatches();return}
+  var now=Date.now(),range=ymd(now-2*864e5)+"-"+ymd(now+14*864e5),all=[],pending=LEAGUES.length,anyOk=false;
+  LEAGUES.forEach(function(lg){
+    var base="https://site.api.espn.com/apis/site/v2/sports/soccer/"+lg[0]+"/scoreboard";
+    getJSON(base+"?limit=300&dates="+range).catch(function(){return getJSON(base)}).then(function(j){anyOk=true;(j.events||[]).forEach(function(ev){var m=parse(ev,lg);if(m&&m.home&&m.away){m.kind=wanted(m);if(m.kind)all.push(m)}})}).catch(function(){}).then(function(){if(--pending===0){S.mErr=!anyOk;pickMatches(all)}});
+  });
+}
+function pickMatches(all){
+  var seen={},list=[];all.forEach(function(m){if(!seen[m.id]){seen[m.id]=1;list.push(m)}});
+  var now=Date.now(),live=[],recent=[],up={hilal:[],inter:[],ucl:[]};
+  list.forEach(function(m){
+    if(m.state==="in")live.push(m);
+    else if(m.state==="post"){if(now-m.date<20*3600e3&&m.kind!=="ucl")recent.push(m)}
+    else if(m.date>now-3*3600e3)up[m.kind].push(m)});
+  function byDate(a,b){return a.date-b.date}
+  up.hilal.sort(byDate);up.inter.sort(byDate);up.ucl.sort(byDate);
+  var pick=live.slice();recent.sort(function(a,b){return b.date-a.date});
+  recent.slice(0,1).forEach(function(m){pick.push(m)});
+  var nexts=[];if(up.hilal[0])nexts.push(up.hilal[0]);if(up.inter[0])nexts.push(up.inter[0]);
+  up.ucl.filter(function(m){return m.date-now<7*864e5}).slice(0,2).forEach(function(m){nexts.push(m)});
+  nexts.sort(byDate);nexts.forEach(function(m){if(pick.length<3)pick.push(m)});
+  checkGoals(live);
+  S.matches=pick;S.hasLive=live.length>0;renderMatches();
+  clearTimeout(S.mT);S.mT=setTimeout(loadMatches,S.hasLive?60e3:10*60e3);
+}
+function tName(t){return AR[t.name]||t.name}
+function teamHTML(t){var nm=tName(t);var img=t.logo?'<img src="'+t.logo+'" onerror="this.outerHTML=\'<i>'+nm.charAt(0)+'</i>\'">':'<i>'+nm.charAt(0)+'</i>';return '<div class="tm">'+img+nm+'</div>'}
+function whenTxt(ms){var d=R(ms),today=R(),diff=Math.round((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()))/864e5);
+  var day=diff===0?"اليوم":diff===1?"بكرة":DAYS[d.getUTCDay()]+" "+d.getUTCDate()+"/"+(d.getUTCMonth()+1);var c=hm12(d);return {day:day,time:c.t+" "+c.ap,diff:diff}}
+function renderMatches(){
+  var box=$("matches");
+  if(!S.matches.length){box.innerHTML='<div id="mEmpty">'+(S.mErr?"تعذّر جلب المباريات، بحاول مرة ثانية بعد شوي":"ما فيه مباريات قريبة للهلال وإنتر")+'</div>';return}
+  var h="";S.matches.forEach(function(m){
+    var mid,top;
+    if(m.state==="in"){mid='<div class="sc num">'+m.away.score+" - "+m.home.score+'</div><div class="dd">'+(m.clock||m.detail)+'</div>';top='<span class="live">مباشر</span>'}
+    else if(m.state==="post"){mid='<div class="sc num">'+m.away.score+" - "+m.home.score+'</div><div class="dd">انتهت</div>';top="<span>النتيجة</span>"}
+    else{var w=whenTxt(m.date),left=m.date-Date.now();var cd=left>0&&left<6*3600e3?("بعد "+(left>=3600e3?Math.floor(left/3600e3)+" س ":"")+Math.floor(left%3600e3/60e3)+" د"):w.day;mid='<div class="tt num">'+w.time+'</div><div class="dd">'+cd+'</div>';top="<span>"+w.day+"</span>"}
+    h+='<div class="mc '+m.kind+'"><div class="mtop"><span>'+m.lg[1]+(m.kind==="ucl"?" · قمة 🔥":"")+'</span>'+top+'</div><div class="mrow">'+teamHTML(m.home)+'<div class="mid">'+mid+'</div>'+teamHTML(m.away)+'</div></div>'});
+  box.innerHTML=h;
+}
+function checkGoals(live){
+  live.forEach(function(m){[m.home,m.away].forEach(function(t){if(t.id!==HILAL&&t.id!==INTER)return;var key=m.id+"_"+t.id,sc=+t.score||0;if(S.prevScores[key]!=null&&sc>S.prevScores[key])celebrate(t.id===HILAL);S.prevScores[key]=sc})});
+}
+function celebrate(hilal){
+  var cols=hilal?["#1f5fd1","#ffffff","#3d8bff"]:["#0068a8","#111111","#ffffff"];
+  for(var i=0;i<60;i++){var e=document.createElement("div");e.className="cf";e.style.left=Math.random()*100+"vw";e.style.background=cols[i%3];e.style.animationDuration=(3+Math.random()*3)+"s";e.style.animationDelay=Math.random()*1.5+"s";document.body.appendChild(e);(function(x){setTimeout(function(){x.remove()},8000)})(e)}
+  var g=$("goal");g.textContent=hilal?"قووووول 💙":"Goool ⚫🔵";g.className="on";setTimeout(function(){g.className=""},6000);
+}
+function demoMatches(){
+  var n=Date.now();
+  S.matches=[
+    {id:"1",kind:"hilal",lg:["ksa.1","دوري روشن"],state:"in",clock:"67'",home:{id:HILAL,name:"Al Hilal",score:"2",logo:""},away:{id:"817",name:"Al Nassr",score:"1",logo:""},date:n},
+    {id:"2",kind:"inter",lg:["ita.1","الدوري الإيطالي"],state:"pre",home:{id:INTER,name:"Internazionale",logo:""},away:{id:"x",name:"Juventus",logo:""},date:n+26*3600e3},
+    {id:"3",kind:"ucl",lg:["uefa.champions","دوري الأبطال"],state:"pre",home:{id:"y",name:"Barcelona",logo:""},away:{id:"z",name:"Manchester City",logo:""},date:n+4*864e5}];
+  S.hasLive=true;renderMatches();
+}
+
+/* ===== زحمة الرياض: تقدير حسب اليوم والساعة ===== */
+function trafficScore(){
+  var h=S.hf,dow=S.dow,s;
+  function bump(c,w,a){var d=Math.abs(h-c);return d<w?a*(1-d/w):0}
+  if(dow===5){s=8+bump(12.3,1.2,25)+bump(20.5,6,62)}                       // الجمعة
+  else if(dow===6){s=10+bump(13,3,25)+bump(20.5,6,62)}                     // السبت
+  else{s=6+bump(7.3,1.6,78)+bump(14.3,2.2,72)+bump(20,4,62)+bump(10,2,20); // الأحد-الخميس
+    if(dow===4)s+=bump(23,3,25);}
+  if(h<4&&(dow===5||dow===6))s+=20;                                     // سهرة نهاية الأسبوع
+  if(S.ram&&S.pt){s=s*.6+bump(S.pt.maghrib-.6,.9,45)+bump(22.5,3,35)}  // رمضان: قبل الفطور وبعد التراويح
+  if(S.wx&&S.wx.rain)s+=20;
+  return Math.max(3,Math.min(98,Math.round(s)));
+}
+var lastBand=-1;
+function updateTraffic(){
+  var s=trafficScore(),band=s<30?0:s<55?1:s<75?2:3;
+  var L=[["🟢 الطريق سالك","#3ddc84"],["🟡 الحركة متوسطة","#ffd34d"],["🟠 فيه زحمة","#ff9a3c"],["🔴 زحمة قوية","#ff4d4d"]][band];
+  $("tLabel").textContent=L[0];$("tfill").style.width=s+"%";$("tfill").style.background=L[1];
+  if(band!==lastBand){lastBand=band;var road=$("road");road.innerHTML="";var count=[5,9,14,20][band],dur=[7,11,18,30][band];
+    for(var i=0;i<count;i++){["r","w"].forEach(function(dir){var c=document.createElement("div");c.className="car "+dir;var dd=dur*(.85+Math.random()*.3);c.style.animationDuration=dd+"s";c.style.animationDelay=(-Math.random()*dd)+"s";road.appendChild(c)})}}
+}
+
+/* ===== جملة اليوم ===== */
+var qi=0;
+function quip(){
+  var out=[],h=S.hf||12,live=null,today=null;
+  S.matches.forEach(function(m){if(m.kind==="hilal"){if(m.state==="in")live=m;else if(m.state==="pre"&&whenTxt(m.date).diff===0)today=m}});
+  if(live)out.push("الهلال يلعب الحين! 💙");
+  else if(today){var op=today.home.id===HILAL?today.away:today.home;out.push("اليوم الهلال ضد "+tName(op)+" الساعة "+whenTxt(today.date).time+" 💙")}
+  S.matches.forEach(function(m){if(m.kind==="hilal"&&m.state==="post"){var me=m.home.id===HILAL?m.home:m.away,op=m.home.id===HILAL?m.away:m.home;if(+me.score>+op.score)out.push("الهلال فاز "+me.score+"-"+op.score+" على "+tName(op)+" 💙")}});
+  if(S.dow===5&&h<12.5)out.push("جمعة مباركة 🤍");
+  if(S.ram)out.push("رمضان كريم 🌙");
+  if(S.wx){if(S.wx.rain)out.push("مطر! اللهم صيّباً نافعاً 🌧️");else if(S.wx.t<=14)out.push("برد.. وقت الشبّة والقهوة ☕");else if(S.wx.t>=42)out.push("الحر شديد، لا تطلع الظهر 🔥");else if(S.wx.t>=18&&S.wx.t<=26&&(h>=16||h<1))out.push("الجو يونّس.. طلعة برّ؟ 🏕️")}
+  if(h>=5&&h<9)out.push("صباحك قهوة ☕");
+  if(h>=0.5&&h<4)out.push("سهران؟ النوم سلطان 😴");
+  if(lastBand===3)out.push("الطرق زحمة.. إذا ما وراك شي خلك بالبيت 🚗");
+  if(S.nextK==="maghrib"&&S.pt&&S.pt.maghrib-h<.5&&S.pt.maghrib>h)out.push("المغرب قرّب 🌅");
+  if(!out.length)out=["يومك سعيد ✨","لا تنسى الأذكار 🤍","سماء الرياض 🌆"];
+  var q=$("quip");q.style.opacity=0;setTimeout(function(){q.textContent=out[qi++%out.length];q.style.opacity=1},1200);
+}
+
+/* ===== حماية الشاشة من الاحتراق + تعتيم آخر الليل ===== */
+var drift=0;
+function antiBurn(){drift++;var x=Math.round(Math.sin(drift*.7)*10),y=Math.round(Math.cos(drift*.5)*8);$("stage").style.transform="translate("+x+"px,"+y+"px)";
+  var h=S.hf||12;$("stage").style.opacity=(h>=1&&h<5&&!S.hasLive)?.6:1}
+
+/* ===== التشغيل ===== */
+buildCity();tick();updateTraffic();drawSky(Date.now());
+loadWeather();loadMatches();quip();
+setInterval(tick,1000);
+setInterval(function(){drawSky(Date.now());updateTraffic()},60e3);
+setInterval(loadWeather,15*60e3);
+setInterval(quip,25e3);
+setInterval(antiBurn,90e3);
+setInterval(shootingStar,47e3);
+setInterval(function(){if(!S.hasLive&&S.matches.length)renderMatches()},60e3);
+setTimeout(function(){drawSky(Date.now())},1500);
+/* تحديث كامل كل ٦ ساعات لتنظيف الذاكرة */
+setTimeout(function(){location.reload()},6*3600e3);
+</script>
+</body>
+</html>
