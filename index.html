@@ -154,7 +154,21 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050816;color:var(--
     <path d="M1206 320 L1240 70 L1274 320 Z"/>
     <rect x="1239" y="28" width="2" height="44"/>
     <circle id="fBall" cx="1240" cy="122" r="15"/>
+    <!-- المسجد والمئذنة -->
+    <rect x="726" y="272" width="78" height="48"/>
+    <path d="M734 274 A31 31 0 0 1 796 274 Z"/>
+    <rect x="764" y="232" width="2" height="12"/>
+    <rect x="704" y="150" width="14" height="170"/>
+    <rect x="700" y="182" width="22" height="6"/>
+    <rect x="701" y="222" width="20" height="5"/>
+    <path d="M703 150 L711 126 L719 150 Z"/>
   </g>
+  <g id="mosque">
+    <circle id="mGlow" cx="711" cy="114" r="26" fill="url(#mg)"/>
+    <g><circle class="ring" cx="711" cy="114" r="7"/><circle class="ring" cx="711" cy="114" r="7"/><circle class="ring" cx="711" cy="114" r="7"/></g>
+    <path id="minaretCres" d="M714 106 A8 8 0 1 0 714 122 A6.2 6.2 0 1 1 714 106 Z"/>
+  </g>
+  <defs><radialGradient id="mg"><stop offset="0" stop-color="#f5c46b" stop-opacity=".55"/><stop offset="1" stop-color="#f5c46b" stop-opacity="0"/></radialGradient></defs>
   <g class="near" id="nearG"></g>
   <g id="win" opacity="0" fill="#ffd98a"></g>
 </svg>
@@ -162,18 +176,29 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050816;color:var(--
 <div id="traffic"><span id="tLabel">…</span><span id="tbar"><span id="tfill"></span></span><small>تقدير حسب الوقت</small></div>
 </div>
 
-<!-- تنبيه الأذان والاحتفال بالأهداف -->
+<!-- الأذان: المئذنة تضوي + بطاقة الصلاة تتوهج + موجة نور، والاحتفال بالأهداف -->
 <style>
-#adhan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all 1.5s;text-align:center;padding:4vh 5vw;border-radius:2vw;background:rgba(5,10,30,.82);border:1px solid rgba(245,196,107,.6);box-shadow:0 0 6vw rgba(245,196,107,.25);pointer-events:none}
-#adhan.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#adhan div{font-size:1.6vw;color:var(--gold)}
-#adhan b{display:block;font-size:4vw;font-weight:600;margin-top:1vh}
+#minaretCres{fill:var(--near,#04070f);transition:fill 2s}
+.adhan #minaretCres{fill:#f5c46b}
+.ring{fill:none;stroke:#f5c46b;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.adhan .ring{animation:ring 4.5s ease-out infinite}
+.adhan .ring:nth-child(2){animation-delay:1.5s}.adhan .ring:nth-child(3){animation-delay:3s}
+@keyframes ring{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+#mGlow{opacity:0;transition:opacity 3s}
+.adhan #mGlow{opacity:1}
+.pr.adhanNow{background:rgba(245,196,107,.3);box-shadow:0 0 1.6vw rgba(245,196,107,.55),inset 0 0 0 1px rgba(245,196,107,.9);animation:pglow 2.6s ease-in-out infinite}
+.pr.adhanNow span,.pr.adhanNow b{color:var(--gold)}
+@keyframes pglow{0%,100%{box-shadow:0 0 .8vw rgba(245,196,107,.35),inset 0 0 0 1px rgba(245,196,107,.9)}50%{box-shadow:0 0 2.4vw rgba(245,196,107,.75),inset 0 0 0 1px rgba(245,196,107,1)}}
+#next.adhanTxt b{font-size:1.15em}
+#wave{position:fixed;top:0;bottom:0;left:0;width:35vw;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(245,196,107,0),rgba(245,196,107,.22),rgba(245,196,107,0))}
+#wave.go{animation:wave 5s ease-in-out}
+@keyframes wave{0%{opacity:0;transform:translateX(105vw)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(-40vw)}}
 .cf{position:fixed;top:-3vh;width:.9vw;height:1.6vh;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 #goal{position:fixed;left:0;right:0;top:38vh;text-align:center;font-size:8vw;font-weight:700;opacity:0;transition:opacity .6s;text-shadow:0 0 3vw rgba(60,120,255,.9)}
 #goal.on{opacity:1}
 </style>
-<div id="adhan"><div>حان الآن موعد</div><b id="adhanName"></b></div>
+<div id="wave"></div>
 <div id="goal"></div>
 
 <script>
@@ -276,7 +301,7 @@ function buildCity(){
   while(x<1920){var w=40+rnd()*70,h=60+rnd()*110;far+='<rect x="'+x.toFixed(0)+'" y="'+(320-h).toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'"/>';x+=w+rnd()*10}
   x=0;
   while(x<1920){var w2=30+rnd()*60,h2=25+rnd()*75;
-    if(!(x+w2>880&&x<1000)&&!(x+w2>1195&&x<1285)){
+    if(!(x+w2>880&&x<1000)&&!(x+w2>1195&&x<1285)&&!(x+w2>690&&x<812)){
       near+='<rect x="'+x.toFixed(0)+'" y="'+(320-h2).toFixed(0)+'" width="'+w2.toFixed(0)+'" height="'+h2.toFixed(0)+'"/>';
       for(var wy=320-h2+8;wy<300;wy+=14)for(var wx=x+5;wx<x+w2-6;wx+=11)if(rnd()<.22)win+='<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="4" height="5"/>';
     }
@@ -308,7 +333,12 @@ function tick(){
   $("next").innerHTML=(nextK==="sunrise"?"باقي على ":"باقي على أذان ")+"<b>"+name+"</b> "+txt;
   /* تنبيه الأذان لمدة ٧ دقائق */
   var ad="";for(var a=0;a<ORDER.length;a++){var kk=ORDER[a];if(kk!=="sunrise"&&hf>=pt[kk]&&hf<pt[kk]+7/60)ad=kk}
-  if(ad){$("adhanName").textContent=(ad==="dhuhr"&&d.getUTCDay()===5?"صلاة الجمعة":"أذان "+PNAMES[ad]);$("adhan").className="on"}else $("adhan").className="";
+  if(ad){
+    $("next").className="adhanTxt";$("next").innerHTML="<b>"+(ad==="dhuhr"&&d.getUTCDay()===5?"حان الآن وقت صلاة الجمعة":"حان الآن أذان "+PNAMES[ad])+"</b> 🤍";
+    var chips=$("prayers").children;for(var c2=0;c2<ORDER.length;c2++)if(ORDER[c2]===ad){chips[c2].className="pr adhanNow";chips[c2].lastChild.textContent="الآن"}else if(chips[c2].className==="pr now")chips[c2].className="pr past";
+    $("city").className="adhan";
+    if(S.adhanShown!==ad+day){S.adhanShown=ad+day;var wv=$("wave");wv.className="";void wv.offsetWidth;wv.className="go"}
+  }else{$("next").className="";$("city").className=""}
   S.hf=hf;S.dow=d.getUTCDay();S.nextK=nextK;
 }
 
